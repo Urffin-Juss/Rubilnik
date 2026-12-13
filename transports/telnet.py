@@ -8,20 +8,12 @@ load_dotenv()
 password = os.getenv("PDU_PASSWORD")
 
 device1 = {
-    "device_type": "pdu_telnet",
     "ip": "10.1.91.52",
     "username": "admin",
     "password": password,
     "port": 23,
 }
 
-
-"""
-with ConnectHandler(**device1) as net_connect:
-    output = net_connect.send_command('version')
-    print(output)
-
-for commit"""
 
 def connection():
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -36,28 +28,6 @@ def connection():
     return client
 
 
-def authentication(client):
-    client.sendall(b"\r\n")
-
-    recv_data = client.recv(4096)
-    print(recv_data.decode("ascii"))
-
-    login = device1["username"] + "\r\n"
-    client.sendall(login.encode("ascii"))
-
-    recv_data = client.recv(4096)
-    print(recv_data.decode("ascii"))
-
-    password = device1["password"] + "\r\n"
-    client.sendall(password.encode("ascii"))
-
-    recv_data = client.recv(4096)
-
-    if b"Authorization success" not in recv_data:
-        raise RuntimeError("Authorization failed")
-
-
-
 def read_until(client, marker):
     buffer = b""
 
@@ -70,6 +40,30 @@ def read_until(client, marker):
         buffer += chunk
 
     return buffer
+
+def authentication(client):
+    client.sendall(b"\r\n")
+
+    recv_data = read_until(client, b"> ")
+    print(recv_data.decode("ascii"))
+
+    login = device1["username"] + "\r\n"
+    client.sendall(login.encode("ascii"))
+
+    recv_data = read_until(client, b"> ")
+    print(recv_data.decode("ascii"))
+
+    password = device1["password"] + "\r\n"
+    client.sendall(password.encode("ascii"))
+
+    recv_data = read_until(client, b"> ")
+
+    if b"Authorization success" not in recv_data:
+        raise RuntimeError("Authorization failed")
+
+
+
+
 
 def send_command(client, command):
     client.sendall((command + "\r\n").encode("ascii"))
