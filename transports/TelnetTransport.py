@@ -55,10 +55,25 @@ class TelnetTransport:
 
         self.client.sendall(self.password.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
-        print(recv_data.decode("ascii"))
+
 
 
 
 
         if b"Authorization success" not in recv_data:
             raise RuntimeError("Authorization failed")
+
+
+    def command(self, command):
+        self.client.sendall(command.encode("ascii") + b"\r\n")
+
+        recv_data = self.read_until(b"> ")
+
+        return recv_data.decode("ascii")
+
+
+    def disconnect(self):
+        if self.client is not None:
+            self.client.close()
+            self.client = None
+
