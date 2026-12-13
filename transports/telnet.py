@@ -68,10 +68,17 @@ def send_command(client, command):
     return recv_data.decode("ascii")
 
 
+with connection() as client:
+    authentication(client)
+
+    version = send_command(client, "version")
+    status = send_command(client, "status")
+    loads = send_command(client, "load")
 
 
 
-print(data)
-print(repr(data))
-print(data.hex(" "))
-print(data.decode("ascii"))
+print(version)
+print(status)
+print(loads)
+
+
