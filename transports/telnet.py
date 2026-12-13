@@ -60,12 +60,30 @@ def authentication(client):
     if b"Authorization success" not in recv_data:
         raise RuntimeError("Authorization failed")
 
+
+
+def read_until(client, marker):
+    buffer = b""
+
+    while marker not in buffer:
+        chunk = client.recv(4096)
+
+        if not chunk:
+            raise ConnectionError("Connection closed by device")
+
+        buffer += chunk
+
+    return buffer
+
 def send_command(client, command):
     client.sendall((command + "\r\n").encode("ascii"))
 
-    recv_data = client.recv(4096)
+    recv_data = read_until(client, b"> ")
 
     return recv_data.decode("ascii")
+
+
+
 
 
 with connection() as client:
