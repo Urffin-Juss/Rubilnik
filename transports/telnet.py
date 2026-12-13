@@ -60,12 +60,15 @@ def authentication(client):
     if b"Authorization success" not in recv_data:
         raise RuntimeError("Authorization failed")
 
+def send_command(client, command):
+    client.sendall((command + "\r\n").encode("ascii"))
 
-with connection() as client:
-    authentication(client)
+    recv_data = client.recv(4096)
 
-    client.sendall(b"version\r\n")
-    data = client.recv(4096)
+    return recv_data.decode("ascii")
+
+
+
 
 
 print(data)
