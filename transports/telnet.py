@@ -41,6 +41,20 @@ def test_connection():
         client.sendall(login.encode("ascii"))
 
         recv_data = client.recv(4096)
+        print(recv_data.decode("ascii"))
+
+        password = device1["password"] + "\r\n"
+        client.sendall(password.encode("ascii"))
+
+        recv_data = client.recv(4096)
+
+        if b"Authorization success" in recv_data:
+            client.sendall(b"version\r\n")
+            recv_data = client.recv(4096)
+        else:
+            raise RuntimeError("Authorization failed")
+
+        recv_data = client.recv(4096)
 
 
     return recv_data
