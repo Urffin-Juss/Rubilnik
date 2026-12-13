@@ -18,18 +18,30 @@ device1 = {
     "port": 23,
 }
 
+
+"""
 with ConnectHandler(**device1) as net_connect:
     output = net_connect.send_command('version')
     print(output)
 
-"""for commit"""
+for commit"""
 
 
 def test_connection():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
         client.settimeout(5)
         client.connect((device1["ip"], device1["port"]))
+
+        client.sendall(b"\r\n")
+
         recv_data = client.recv(4096)
+        print(recv_data.decode("ascii"))
+
+        login = device1["username"] + "\r\n"
+        client.sendall(login.encode("ascii"))
+
+        recv_data = client.recv(4096)
+
 
     return recv_data
 
@@ -38,3 +50,4 @@ data = test_connection()
 print(data)
 print(repr(data))
 print(data.hex(" "))
+print(data.decode("ascii"))
