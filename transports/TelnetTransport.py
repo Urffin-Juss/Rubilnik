@@ -1,0 +1,64 @@
+import socket
+
+
+class TelnetTransport:
+
+    def __init__(self, ip, port, username, password, timeout=5):
+        self.ip = ip
+        self.port = port
+        self.username = username
+        self.password = password
+        self.timeout = timeout
+        self.client = None
+
+
+
+    def connect(self):
+
+        client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        client.settimeout(self.timeout)
+
+
+        try:
+            client.connect((self.ip, self.port))
+        except OSError:
+            client.close()
+            raise
+
+        self.client = client
+
+
+    def read_until(self, marker):
+
+        buffer = b""
+
+        while marker not in buffer:
+            chunk = self.client.recv(4096)
+
+            if not chunk:
+                raise ConnectionError("Connection closed by device")
+
+            buffer += chunk
+
+        return buffer
+
+    def authentication(self):
+
+        self.client.sendall(b"\r\n")
+
+        recv_data = self.read_until(b"> ")
+        print(recv_data.decode("ascii"))
+
+        self.client.sendall(self.username.encode("ascii") + b"\r\n")
+        recv_data = self.read_until(b"> ")
+        print(recv_data.decode("ascii"))
+
+        self.client.sendall(self.password.encode("ascii") + b"\r\n")
+        recv_data = self.read_until(b"> ")
+        print(recv_data.decode("ascii"))
+
+
+
+
+        if b"Authorization success" not in recv_data:
+            raise RuntimeError("Authorization failed")
