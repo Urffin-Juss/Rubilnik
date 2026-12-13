@@ -7,20 +7,14 @@ load_dotenv()
 
 password = os.getenv("PDU_PASSWORD")
 
-device1 = {
-    "ip": "10.1.91.52",
-    "username": "admin",
-    "password": password,
-    "port": 23,
-}
 
 
-def connection():
+def connection(ip, port, timeout=5):
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client.settimeout(5)
+    client.settimeout(timeout)
 
     try:
-        client.connect((device1["ip"], device1["port"]))
+        client.connect((ip,port))
     except OSError:
         client.close()
         raise
@@ -41,19 +35,20 @@ def read_until(client, marker):
 
     return buffer
 
-def authentication(client):
+def authentication(client, username, password):
+
     client.sendall(b"\r\n")
 
     recv_data = read_until(client, b"> ")
     print(recv_data.decode("ascii"))
 
-    login = device1["username"] + "\r\n"
+    login = username + "\r\n"
     client.sendall(login.encode("ascii"))
 
     recv_data = read_until(client, b"> ")
     print(recv_data.decode("ascii"))
 
-    password = device1["password"] + "\r\n"
+    password = password + "\r\n"
     client.sendall(password.encode("ascii"))
 
     recv_data = read_until(client, b"> ")
@@ -76,8 +71,8 @@ def send_command(client, command):
 
 
 
-with connection() as client:
-    authentication(client)
+with connection("10.1.91.52", 23) as client:
+    authentication(client, "admin", password)
 
     version = send_command(client, "version")
     status = send_command(client, "status")
