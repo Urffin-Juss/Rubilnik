@@ -1,3 +1,4 @@
+import concurrent
 from asyncio import timeouts
 
 from netmiko import ConnectHandler
@@ -26,40 +27,46 @@ with ConnectHandler(**device1) as net_connect:
 
 for commit"""
 
+def connection():
+    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client.settimeout(5)
 
-def test_connection():
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
-        client.settimeout(5)
+    try:
         client.connect((device1["ip"], device1["port"]))
+    except OSError:
+        client.close()
+        raise
 
-        client.sendall(b"\r\n")
-
-        recv_data = client.recv(4096)
-        print(recv_data.decode("ascii"))
-
-        login = device1["username"] + "\r\n"
-        client.sendall(login.encode("ascii"))
-
-        recv_data = client.recv(4096)
-        print(recv_data.decode("ascii"))
-
-        password = device1["password"] + "\r\n"
-        client.sendall(password.encode("ascii"))
-
-        recv_data = client.recv(4096)
-
-        if b"Authorization success" in recv_data:
-            client.sendall(b"version\r\n")
-            recv_data = client.recv(4096)
-        else:
-            raise RuntimeError("Authorization failed")
-
-        recv_data = client.recv(4096)
+    return client
 
 
-    return recv_data
+def authentication(client):
+    client.sendall(b"\r\n")
 
-data = test_connection()
+    recv_data = client.recv(4096)
+    print(recv_data.decode("ascii"))
+
+    login = device1["username"] + "\r\n"
+    client.sendall(login.encode("ascii"))
+
+    recv_data = client.recv(4096)
+    print(recv_data.decode("ascii"))
+
+    password = device1["password"] + "\r\n"
+    client.sendall(password.encode("ascii"))
+
+    recv_data = client.recv(4096)
+
+    if b"Authorization success" not in recv_data:
+        raise RuntimeError("Authorization failed")
+
+
+with connection() as client:
+    authentication(client)
+
+    client.sendall(b"version\r\n")
+    data = client.recv(4096)
+
 
 print(data)
 print(repr(data))
