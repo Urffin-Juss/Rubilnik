@@ -1,3 +1,5 @@
+from asyncio import timeouts
+
 from netmiko import ConnectHandler
 from dotenv import load_dotenv
 import os
@@ -21,3 +23,18 @@ with ConnectHandler(**device1) as net_connect:
     print(output)
 
 """for commit"""
+
+
+def test_connection():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+        client.settimeout(5)
+        client.connect((device1["ip"], device1["port"]))
+        recv_data = client.recv(4096)
+
+    return recv_data
+
+data = test_connection()
+
+print(data)
+print(repr(data))
+print(data.hex(" "))
