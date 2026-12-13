@@ -1,7 +1,3 @@
-import concurrent
-from asyncio import timeouts
-
-from netmiko import ConnectHandler
 from dotenv import load_dotenv
 import os
 import socket
