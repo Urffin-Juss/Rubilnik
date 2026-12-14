@@ -29,9 +29,13 @@ class TelnetTransport:
 
         try:
             client.connect((self.ip, self.port))
-        except OSError:
+
+        except TimeoutError as e:
             client.close()
-            raise
+            raise TransportTimeoutError("Connection timed out") from e
+        except OSError as e:
+            client.close()
+            raise TransportConnectionError("Connection failed") from e
 
         self.client = client
 
@@ -71,6 +75,12 @@ class TelnetTransport:
                     raise TransportBufferError("Maximum buffer size exceeded")
 
             return buffer
+
+        except TimeoutError as e:
+            raise TransportTimeoutError("Read timed out") from e
+        except OSError as e:
+            raise TransportConnectionError("Failed to receive data") from e
+
 
         finally:
             self.client.settimeout(original_timeout)
