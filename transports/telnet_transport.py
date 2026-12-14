@@ -90,7 +90,7 @@ class TelnetTransport:
 
         self._ensure_connected()
 
-        self.client.sendall(b"\r\n")
+        self._send(b"\r\n")
 
 
 
@@ -100,7 +100,7 @@ class TelnetTransport:
         if b"Login:" not in recv_data:
             raise TransportAuthenticationError("Login prompt not received")
 
-        self.client.sendall(self.username.encode("ascii") + b"\r\n")
+        self._send(self.username.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
         print(recv_data.decode("ascii"))
 
@@ -108,7 +108,7 @@ class TelnetTransport:
             raise TransportAuthenticationError("Password prompt not received")
 
 
-        self.client.sendall(self.password.encode("ascii") + b"\r\n")
+        self._send(self.password.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
 
 
@@ -119,7 +119,7 @@ class TelnetTransport:
     def send_command(self, command):
 
         self._ensure_connected()
-        self.client.sendall(command.encode("ascii") + b"\r\n")
+        self._send(command.encode("ascii") + b"\r\n")
 
         recv_data = self.read_until(b"> ")
 
