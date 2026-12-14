@@ -77,6 +77,14 @@ class TelnetTransport:
             self.client.close()
             self.client = None
 
+
+    def _ensure_connected(self):
+        if self.client is None:
+            raise ConnectionError("Not connected to device")
+
+
+
+
     def __enter__(self):
         self.connect()
 
