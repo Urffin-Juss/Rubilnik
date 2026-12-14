@@ -27,8 +27,14 @@ class TelnetTransport:
 
         self.client = client
 
+    def _ensure_connected(self):
+        if self.client is None:
+            raise ConnectionError("Not connected to device")
+
 
     def read_until(self, marker):
+
+        self._ensure_connected()
 
         buffer = b""
 
@@ -43,6 +49,8 @@ class TelnetTransport:
         return buffer
 
     def authentication(self):
+
+        self._ensure_connected()
 
         self.client.sendall(b"\r\n")
 
@@ -65,6 +73,8 @@ class TelnetTransport:
 
 
     def send_command(self, command):
+
+        self._ensure_connected()
         self.client.sendall(command.encode("ascii") + b"\r\n")
 
         recv_data = self.read_until(b"> ")
@@ -78,9 +88,7 @@ class TelnetTransport:
             self.client = None
 
 
-    def _ensure_connected(self):
-        if self.client is None:
-            raise ConnectionError("Not connected to device")
+
 
 
 
