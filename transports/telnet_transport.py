@@ -1,14 +1,16 @@
 import socket
+import time
 
 
 class TelnetTransport:
 
-    def __init__(self, ip, port, username, password, timeout=5):
+    def __init__(self, ip, port, username, password, timeout=5, max_buffer_size=65536):
         self.ip = ip
         self.port = port
         self.username = username
         self.password = password
         self.timeout = timeout
+        self.max_buffer_size = max_buffer_size
         self.client = None
 
 
@@ -38,13 +40,24 @@ class TelnetTransport:
 
         buffer = b""
 
+        start = time.monotonic()
+
         while marker not in buffer:
+
+            remaining = self.timeout - (time.monotonic() - start)
+
+            if remaining <= 0:
+                raise TimeoutError("Timeout reached")
+
             chunk = self.client.recv(4096)
 
             if not chunk:
                 raise ConnectionError("Connection closed by device")
 
             buffer += chunk
+
+            if len(buffer) > self.max_buffer_size:
+                raise BufferError("Maximum buffer size exceeded")
 
         return buffer
 
@@ -65,6 +78,10 @@ class TelnetTransport:
         self.client.sendall(self.username.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
         print(recv_data.decode("ascii"))
+
+        if b"Password:" not in recv_data:
+            raise RuntimeError("Password prompt not received")
+
 
         self.client.sendall(self.password.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
