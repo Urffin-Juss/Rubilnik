@@ -103,7 +103,7 @@ class TelnetTransport:
 
 
         if b"Authorization success" not in recv_data:
-            raise TransportTimeoutError("Authorization failed")
+            raise TransportAuthenticationError("Authorization failed")
 
 
     def send_command(self, command):
