@@ -12,7 +12,7 @@ if not password:
 
 
 
-"""
+
 with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
     version = client.send_command("version")
@@ -30,7 +30,7 @@ client = TelnetTransport("10.1.91.52", 23, "admin", password)
 client.send_command("version")
 
 
-
+"""
 
 
 
