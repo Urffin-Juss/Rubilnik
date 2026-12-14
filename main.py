@@ -11,6 +11,8 @@ if not password:
     raise RuntimeError('PDU_PASSWORD environment variable not set')
 
 
+
+"""
 with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
     version = client.send_command("version")
@@ -22,9 +24,10 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
     load = client.send_command("load")
     print(load)
 
+"""
 
-
-
+client = TelnetTransport("10.1.91.52", 23, "admin", password)
+client.send_command("version")
 
 
 
