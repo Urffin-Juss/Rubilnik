@@ -134,6 +134,19 @@ class TelnetTransport:
 
 
 
+    def _send(self, data):
+
+        self._ensure_connected()
+
+        try:
+            self.client.sendall(data)
+
+
+
+        except TimeoutError e:
+            raise TransportTimeoutError("Failed to send data") from e
+        except OSError as e:
+            raise TransportConnectionError("Failed to send data") from e
 
 
 
