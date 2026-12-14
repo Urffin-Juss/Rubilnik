@@ -64,7 +64,7 @@ class TelnetTransport:
             raise RuntimeError("Authorization failed")
 
 
-    def command(self, command):
+    def send_command(self, command):
         self.client.sendall(command.encode("ascii") + b"\r\n")
 
         recv_data = self.read_until(b"> ")
