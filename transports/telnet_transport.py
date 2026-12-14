@@ -42,24 +42,33 @@ class TelnetTransport:
 
         start = time.monotonic()
 
-        while marker not in buffer:
+        original_timeout = self.client.gettimeout()
 
-            remaining = self.timeout - (time.monotonic() - start)
+        try:
 
-            if remaining <= 0:
-                raise TimeoutError("Timeout reached")
+            while marker not in buffer:
 
-            chunk = self.client.recv(4096)
+                remaining = self.timeout - (time.monotonic() - start)
 
-            if not chunk:
-                raise ConnectionError("Connection closed by device")
+                if remaining <= 0:
+                    raise TimeoutError("Timeout reached")
 
-            buffer += chunk
+                self.client.settimeout(remaining)
+                chunk = self.client.recv(4096)
 
-            if len(buffer) > self.max_buffer_size:
-                raise BufferError("Maximum buffer size exceeded")
+                if not chunk:
+                    raise ConnectionError("Connection closed by device")
 
-        return buffer
+                buffer += chunk
+
+                if len(buffer) > self.max_buffer_size:
+                    raise BufferError("Maximum buffer size exceeded")
+
+            return buffer
+
+        finally:
+            self.client.settimeout(original_timeout)
+
 
     def authentication(self):
 
