@@ -1,13 +1,6 @@
-from dotenv import load_dotenv
-import os
-import socket
-
-load_dotenv()
 
 
-password = os.getenv("PDU_PASSWORD")
-
-
+"""
 
 def connection(ip, port, timeout=5):
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -85,3 +78,4 @@ print(status)
 print(loads)
 
 
+"""
