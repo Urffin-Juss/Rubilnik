@@ -77,3 +77,24 @@ class TelnetTransport:
             self.client.close()
             self.client = None
 
+    def __enter__(self):
+        self.connect()
+
+
+        try:
+            self.authentication()
+        except Exception:
+            self.disconnect()
+            raise
+
+
+        return self
+
+
+
+
+
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.disconnect()
+
