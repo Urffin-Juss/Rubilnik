@@ -54,8 +54,13 @@ class TelnetTransport:
 
         self.client.sendall(b"\r\n")
 
+
+
         recv_data = self.read_until(b"> ")
         print(recv_data.decode("ascii"))
+
+        if b"Login:" not in recv_data:
+            raise RuntimeError("Login prompt not received")
 
         self.client.sendall(self.username.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
@@ -63,9 +68,6 @@ class TelnetTransport:
 
         self.client.sendall(self.password.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
-
-
-
 
 
         if b"Authorization success" not in recv_data:
