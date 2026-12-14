@@ -1,5 +1,11 @@
 import socket
 import time
+from transports.exceptions import (
+    TransportConnectionError,
+    TransportAuthenticationError,
+    TransportTimeoutError,
+    TransportBufferError,
+)
 
 
 class TelnetTransport:
@@ -31,7 +37,7 @@ class TelnetTransport:
 
     def _ensure_connected(self):
         if self.client is None:
-            raise ConnectionError("Not connected to device")
+            raise TransportConnectionError("Not connected to device")
 
 
     def read_until(self, marker):
@@ -51,18 +57,18 @@ class TelnetTransport:
                 remaining = self.timeout - (time.monotonic() - start)
 
                 if remaining <= 0:
-                    raise TimeoutError("Timeout reached")
+                    raise TransportTimeoutError("Timeout reached")
 
                 self.client.settimeout(remaining)
                 chunk = self.client.recv(4096)
 
                 if not chunk:
-                    raise ConnectionError("Connection closed by device")
+                    raise TransportConnectionError("Connection closed by device")
 
                 buffer += chunk
 
                 if len(buffer) > self.max_buffer_size:
-                    raise BufferError("Maximum buffer size exceeded")
+                    raise TransportBufferError("Maximum buffer size exceeded")
 
             return buffer
 
@@ -82,14 +88,14 @@ class TelnetTransport:
         print(recv_data.decode("ascii"))
 
         if b"Login:" not in recv_data:
-            raise RuntimeError("Login prompt not received")
+            raise TransportAuthenticationError("Login prompt not received")
 
         self.client.sendall(self.username.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
         print(recv_data.decode("ascii"))
 
         if b"Password:" not in recv_data:
-            raise RuntimeError("Password prompt not received")
+            raise TransportAuthenticationError("Password prompt not received")
 
 
         self.client.sendall(self.password.encode("ascii") + b"\r\n")
@@ -97,7 +103,7 @@ class TelnetTransport:
 
 
         if b"Authorization success" not in recv_data:
-            raise RuntimeError("Authorization failed")
+            raise TransportTimeoutError("Authorization failed")
 
 
     def send_command(self, command):
