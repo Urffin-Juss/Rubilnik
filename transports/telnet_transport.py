@@ -76,6 +76,9 @@ class TelnetTransport:
                 self.client.settimeout(remaining)
                 chunk = self.client.recv(4096)
 
+                if b"\xff" in chunk:
+                    print("Telnet IAC detected")
+
                 if not chunk:
                     logger.error("Connection closed by %s:%s", self.ip, self.port)
                     raise TransportConnectionError("Connection closed by device")
