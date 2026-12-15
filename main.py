@@ -9,7 +9,9 @@ load_dotenv()
 
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.DEBUG,
+    datefmt="%H:%M:%S",
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout)
     ]
