@@ -13,12 +13,7 @@ class RemerDriver:
 
         response = self.transport.send_command("version")
 
-        data: dict[str, str] = {}
-
-        for line in response.splitlines():
-            key, separator, value = line.partition(":")
-            if separator:
-                data[key.strip().lower()] = value.strip()
+        data = self._parse_key_value(response)
 
         return DeviceVersion(
             hardware=data.get("hardware revision", ""),
@@ -31,6 +26,18 @@ class RemerDriver:
 
         response = self.transport.send_command("status")
 
+        data = self._parse_key_value(response)
+
+
+
+        return DeviceStatus(
+            status=data.get("device status", ""),
+        )
+
+
+    @staticmethod
+    def _parse_key_value(response: str) -> dict[str, str]:
+
         data: dict[str, str] = {}
 
         for line in response.splitlines():
@@ -39,11 +46,5 @@ class RemerDriver:
                 data[key.strip().lower()] = value.strip()
 
 
-        return DeviceStatus(
-            status=data.get("device status", ""),
-        )
 
-
-
-
-
+        return data
