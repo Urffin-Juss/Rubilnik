@@ -9,7 +9,7 @@ load_dotenv()
 
 
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.INFO,
     datefmt="%H:%M:%S",
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     handlers=[
