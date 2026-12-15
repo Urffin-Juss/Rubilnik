@@ -139,9 +139,12 @@ class TelnetTransport:
     def send_command(self, command):
 
         self._ensure_connected()
+        logger.debug("Start send command to %s:%s", self.ip, self.port)
         self._send(command.encode("ascii") + b"\r\n")
 
+
         recv_data = self.read_until(b"> ")
+        logger.debug("Response received from %s:%s", self.ip, self.port)
 
         return recv_data.decode("ascii")
 
@@ -149,6 +152,7 @@ class TelnetTransport:
     def disconnect(self):
         if self.client is not None:
             self.client.close()
+            logger.info("Disconnecting from %s:%s successful", self.ip, self.port)
             self.client = None
 
 
@@ -163,8 +167,8 @@ class TelnetTransport:
 
 
 
-        except TimeoutError e:
-            logger.error("Failed to send", self.ip, self.port)
+        except TimeoutError as e:
+            logger.error("Timeout sending data to %s:%s", self.ip, self.port)
             raise TransportTimeoutError("Failed to send data") from e
         except OSError as e:
             logger.error("Failed to send", self.ip, self.port)
