@@ -84,8 +84,10 @@ class TelnetTransport:
                 buffer += chunk
 
                 if len(buffer) > self.max_buffer_size:
-                    logger.error("Max buffer size reached")
-                    raise TransportBufferError("Maximum buffer size exceeded", self.ip, self.port)
+                    logger.error("Maximum buffer size exceeded for %s:%s",
+                                 self.ip, self.port)
+
+                    raise TransportBufferError("Maximum buffer size exceeded")
 
             return buffer
 
@@ -131,7 +133,7 @@ class TelnetTransport:
 
 
         if b"Authorization success" not in recv_data:
-            logger.info("Authorization to %s:%s failed")
+            logger.error("Authorization to %s:%s failed", self.ip, self.port)
             raise TransportAuthenticationError("Authorization failed")
 
         logger.info("Authenticated to %s:%s", self.ip, self.port)
@@ -172,7 +174,7 @@ class TelnetTransport:
             logger.error("Timeout sending data to %s:%s", self.ip, self.port)
             raise TransportTimeoutError("Failed to send data") from e
         except OSError as e:
-            logger.error("Failed to send", self.ip, self.port)
+            logger.error("Failed to send data to %s:%s", self.ip, self.port)
             raise TransportConnectionError("Failed to send data") from e
 
 
