@@ -164,8 +164,10 @@ class TelnetTransport:
 
 
         except TimeoutError e:
+            logger.error("Failed to send", self.ip, self.port)
             raise TransportTimeoutError("Failed to send data") from e
         except OSError as e:
+            logger.error("Failed to send", self.ip, self.port)
             raise TransportConnectionError("Failed to send data") from e
 
 
