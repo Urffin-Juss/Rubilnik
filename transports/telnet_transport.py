@@ -1,4 +1,5 @@
 import socket
+import sys
 import time
 from transports.exceptions import (
     TransportConnectionError,
@@ -6,7 +7,10 @@ from transports.exceptions import (
     TransportTimeoutError,
     TransportBufferError,
 )
+import logging
 
+
+logger = logging.getLogger(__name__)
 
 class TelnetTransport:
 
@@ -25,17 +29,22 @@ class TelnetTransport:
 
         client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client.settimeout(self.timeout)
+        logger.info("Connecting to %s:%s", self.ip, self.port)
 
 
         try:
             client.connect((self.ip, self.port))
+            logger.info("Connected to %s:%s", self.ip, self.port)
 
         except TimeoutError as e:
             client.close()
+            logger.error("Timeout connecting to %s:%s", self.ip, self.port)
             raise TransportTimeoutError("Connection timed out") from e
         except OSError as e:
             client.close()
+            logger.error("Connection to %s:%s failed", self.ip, self.port)
             raise TransportConnectionError("Connection failed") from e
+
 
         self.client = client
 
@@ -61,24 +70,29 @@ class TelnetTransport:
                 remaining = self.timeout - (time.monotonic() - start)
 
                 if remaining <= 0:
+                    logger.error("Timeout reading from %s:%s", self.ip, self.port)
                     raise TransportTimeoutError("Timeout reached")
 
                 self.client.settimeout(remaining)
                 chunk = self.client.recv(4096)
 
                 if not chunk:
+                    logger.error("Connection closed by %s:%s", self.ip, self.port)
                     raise TransportConnectionError("Connection closed by device")
 
                 buffer += chunk
 
                 if len(buffer) > self.max_buffer_size:
-                    raise TransportBufferError("Maximum buffer size exceeded")
+                    logger.error("Max buffer size reached")
+                    raise TransportBufferError("Maximum buffer size exceeded", self.ip, self.port)
 
             return buffer
 
         except TimeoutError as e:
+            logger.error("Timeout reading from %s:%s", self.ip, self.port)
             raise TransportTimeoutError("Read timed out") from e
         except OSError as e:
+            logger.error("Failed to read from %s:%s", self.ip, self.port)
             raise TransportConnectionError("Failed to receive data") from e
 
 
@@ -89,22 +103,25 @@ class TelnetTransport:
     def authentication(self):
 
         self._ensure_connected()
+        logger.debug("Authenticating with %s:%s", self.ip, self.port)
 
         self._send(b"\r\n")
 
 
 
         recv_data = self.read_until(b"> ")
-        print(recv_data.decode("ascii"))
+
 
         if b"Login:" not in recv_data:
+            logger.error("Login to %s:%s failed", self.ip, self.port)
             raise TransportAuthenticationError("Login prompt not received")
 
         self._send(self.username.encode("ascii") + b"\r\n")
         recv_data = self.read_until(b"> ")
-        print(recv_data.decode("ascii"))
+
 
         if b"Password:" not in recv_data:
+            logger.error("Password to %s:%s failed", self.ip, self.port)
             raise TransportAuthenticationError("Password prompt not received")
 
 
@@ -113,7 +130,10 @@ class TelnetTransport:
 
 
         if b"Authorization success" not in recv_data:
+            logger.info("Authorization to %s:%s failed")
             raise TransportAuthenticationError("Authorization failed")
+
+        logger.info("Authenticated to %s:%s", self.ip, self.port)
 
 
     def send_command(self, command):

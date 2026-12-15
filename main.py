@@ -1,14 +1,27 @@
 from dotenv import load_dotenv
 import os
 from transports.telnet_transport import TelnetTransport
+import logging
+import sys
+
 
 load_dotenv()
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    handlers=[
+        logging.StreamHandler(sys.stdout)
+    ]
+)
+
 
 
 password = os.getenv("PDU_PASSWORD")
 
 if not password:
     raise RuntimeError('PDU_PASSWORD environment variable not set')
+
 
 
 
