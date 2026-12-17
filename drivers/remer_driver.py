@@ -1,7 +1,9 @@
+from models.device_load import DeviceLoad
 from transports.telnet_transport import TelnetTransport
 from models.device_version import DeviceVersion
 from models.device_status import DeviceStatus
 from drivers.exceptions import DriverError, DriverParseError
+
 
 
 class RemerDriver:
@@ -42,6 +44,56 @@ class RemerDriver:
         )
 
 
+
+    def get_load(self) -> list[DeviceLoad]:
+
+
+        response = self.transport.send_command("load")
+
+        loads: list[DeviceLoad] = []
+
+
+        for line in response.splitlines():
+            line = line.strip()
+
+            if not line:
+                continue
+            if not line.startswith("load "):
+                continue
+
+            parts = line.split(",")
+            number = int(parts[0].split()[1])
+            print(number)
+            print(parts)
+
+            data: dict[str, str] = {}
+
+            for part in parts[1:]:
+                key, separator, value = line.partition(":")
+                if separator:
+                    data[key.strip().lower()] = value.strip()
+
+            print(data)
+
+            device_load = DeviceLoad(
+                number=number,
+                name=data["name"],
+                state=data["state"] == "on",
+                reboot_time=int(data["reboot time"]),
+                rebooting=data["rebooting"] == "yes",
+            )
+
+            loads.append(device_load)
+
+
+        return loads
+
+
+
+
+
+
+
     @staticmethod
     def _parse_key_value(response: str) -> dict[str, str]:
 
@@ -55,3 +107,4 @@ class RemerDriver:
 
 
         return data
+
