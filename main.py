@@ -34,6 +34,7 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
     version = driver.get_version()
     status = driver.get_status()
+    load = driver.get_load()
 
     print(version)
     print(status)
