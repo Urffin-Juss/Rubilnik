@@ -101,15 +101,15 @@ class RemerDriver:
             if separator:
                 data[key.strip().lower()] = value.strip()
 
-        print(data)
+
 
         device_load = DeviceLoad(
             number=number,
             name=data["name"],
             state=data["state"] == "on",
-            reboot_time=int(data["reboot time"]),
+            reboot_time=int(data["reboottime"]),
             rebooting=data["rebooting"] == "yes",
         )
 
-        loads.append(device_load)
+        return device_load
 
