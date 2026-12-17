@@ -3,7 +3,7 @@ import os
 from transports.telnet_transport import TelnetTransport
 import logging
 import sys
-
+from drivers.remer_driver import RemerDriver
 
 load_dotenv()
 
@@ -30,14 +30,13 @@ if not password:
 
 with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
-    version = client.send_command("version")
+    driver = RemerDriver(client)
+
+    version = driver.get_version()
+    status = driver.get_status()
+
     print(version)
-
-    status = client.send_command("status")
     print(status)
-
-    load = client.send_command("load")
-    print(load)
 
 """
 
