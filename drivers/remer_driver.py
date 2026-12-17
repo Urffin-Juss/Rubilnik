@@ -1,3 +1,5 @@
+from dataclasses import field
+
 from models.device_load import DeviceLoad
 from transports.telnet_transport import TelnetTransport
 from models.device_version import DeviceVersion
@@ -18,11 +20,7 @@ class RemerDriver:
 
         data = self._parse_key_value(response)
 
-        required_fields = ["hardware revision", "software version"]
-
-        for field in required_fields:
-            if not data.get(field):
-                raise DriverParseError(f"Missing or empty required field: {field}")
+        self._validate_required_fields(data, ["hardware revision", "software version"])
 
         return DeviceVersion(
             hardware=data["hardware revision"],
@@ -37,10 +35,14 @@ class RemerDriver:
 
         data = self._parse_key_value(response)
 
+        self._validate_required_fields(
+            data,
+            ["device status"])
+
 
 
         return DeviceStatus(
-            status=data.get("device status", ""),
+            status=data["device status"],
         )
 
 
@@ -101,7 +103,10 @@ class RemerDriver:
             if separator:
                 data[key.strip().lower()] = value.strip()
 
-
+        RemerDriver._validate_required_fields(
+            data,
+            ["name", "state", "reboottime", "rebooting"],
+        )
 
         device_load = DeviceLoad(
             number=number,
@@ -112,4 +117,13 @@ class RemerDriver:
         )
 
         return device_load
+
+
+    @staticmethod
+    def _validate_required_fields(data: dict[str, str], required_fields: list[str],) -> None:
+
+        for field in required_fields:
+            if not data.get(field):
+                raise DriverParseError(f"Missing or empty required field: {field}")
+
 
