@@ -56,37 +56,16 @@ class RemerDriver:
         for line in response.splitlines():
             line = line.strip()
 
-            if not line:
-                continue
-            if not line.startswith("load "):
+            if not line.startswith("load"):
                 continue
 
-            parts = line.split(",")
-            number = int(parts[0].split()[1])
-            print(number)
-            print(parts)
-
-            data: dict[str, str] = {}
-
-            for part in parts[1:]:
-                key, separator, value = line.partition(":")
-                if separator:
-                    data[key.strip().lower()] = value.strip()
-
-            print(data)
-
-            device_load = DeviceLoad(
-                number=number,
-                name=data["name"],
-                state=data["state"] == "on",
-                reboot_time=int(data["reboot time"]),
-                rebooting=data["rebooting"] == "yes",
-            )
-
+            device_load = self._parse_load_line(line)
             loads.append(device_load)
 
 
         return loads
+
+
 
 
 
@@ -107,4 +86,30 @@ class RemerDriver:
 
 
         return data
+
+    @staticmethod
+    def _parse_load_line(line: str) -> DeviceLoad:
+
+
+        parts = line.split(",")
+        number = int(parts[0].split()[1])
+
+        data: dict[str, str] = {}
+
+        for part in parts[1:]:
+            key, separator, value = part.partition(":")
+            if separator:
+                data[key.strip().lower()] = value.strip()
+
+        print(data)
+
+        device_load = DeviceLoad(
+            number=number,
+            name=data["name"],
+            state=data["state"] == "on",
+            reboot_time=int(data["reboot time"]),
+            rebooting=data["rebooting"] == "yes",
+        )
+
+        loads.append(device_load)
 
