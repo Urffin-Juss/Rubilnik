@@ -38,6 +38,7 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
     print(version)
     print(status)
+    print(load)
 
 """
 
