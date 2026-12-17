@@ -1,6 +1,7 @@
 from transports.telnet_transport import TelnetTransport
 from models.device_version import DeviceVersion
 from models.device_status import DeviceStatus
+from drivers.exceptions import DriverError, DriverParseError
 
 
 class RemerDriver:
@@ -15,9 +16,15 @@ class RemerDriver:
 
         data = self._parse_key_value(response)
 
+        required_fields = ["hardware revision", "software version"]
+
+        for field in required_fields:
+            if not data.get(field):
+                raise DriverParseError(f"Missing or empty required field: {field}")
+
         return DeviceVersion(
-            hardware=data.get("hardware revision", ""),
-            software=data.get("software version", ""),
+            hardware=data["hardware revision"],
+            software=data["software version"],
         )
 
 
