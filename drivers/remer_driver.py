@@ -114,6 +114,11 @@ class RemerDriver:
         if data["rebooting"] not in ("yes", "no"):
             raise DriverParseError(f"Invalid rebooting: {data['rebooting']}")
 
+        try:
+            reboot_time = int(data["reboottime"])
+        except ValueError as e:
+            raise DriverParseError(f"Invalid reboot time: {data['rebootime']}") from e
+
 
 
 
@@ -121,7 +126,7 @@ class RemerDriver:
             number=number,
             name=data["name"],
             state=data["state"] == "on",
-            reboot_time=int(data["reboottime"]),
+            reboot_time=reboot_time,
             rebooting=data["rebooting"] == "yes",
         )
 
