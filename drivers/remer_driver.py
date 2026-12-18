@@ -119,6 +119,11 @@ class RemerDriver:
         except ValueError as e:
             raise DriverParseError(f"Invalid reboot time: {data['rebootime']}") from e
 
+        try:
+            number = int(parts[0].split()[1])
+        except (ValueError, IndexError) as e:
+            raise DriverParseError(f"Invalid number: {parts[0]}") from e
+
 
 
 
