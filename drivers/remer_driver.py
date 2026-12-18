@@ -108,6 +108,15 @@ class RemerDriver:
             ["name", "state", "reboottime", "rebooting"],
         )
 
+        if data["state"] not in ("on", "off"):
+            raise DriverParseError(f"Invalid state: {data['state']}")
+
+        if data["rebooting"] not in ("yes", "no"):
+            raise DriverParseError(f"Invalid rebooting: {data['rebooting']}")
+
+
+
+
         device_load = DeviceLoad(
             number=number,
             name=data["name"],
