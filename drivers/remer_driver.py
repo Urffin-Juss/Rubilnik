@@ -47,7 +47,7 @@ class RemerDriver:
 
 
 
-    def get_load(self) -> list[DeviceLoad]:
+    def get_loads(self) -> list[DeviceLoad]:
 
 
         response = self.transport.send_command("load")
@@ -94,7 +94,6 @@ class RemerDriver:
 
 
         parts = line.split(",")
-        number = int(parts[0].split()[1])
 
         data: dict[str, str] = {}
 
@@ -117,7 +116,7 @@ class RemerDriver:
         try:
             reboot_time = int(data["reboottime"])
         except ValueError as e:
-            raise DriverParseError(f"Invalid reboot time: {data['rebootime']}") from e
+            raise DriverParseError(f"Invalid reboot time: {data['reboottime']}") from e
 
         try:
             number = int(parts[0].split()[1])
