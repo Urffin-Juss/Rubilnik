@@ -66,6 +66,10 @@ class RemerDriver:
             loads.append(device_load)
 
 
+        if not loads:
+            raise DriverParseError("No load data received")
+
+
         return loads
 
 

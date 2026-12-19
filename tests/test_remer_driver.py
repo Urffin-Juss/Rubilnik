@@ -345,3 +345,18 @@ def test_get_single_load_invalid_state(driver, transport):
 
     with pytest.raises(DriverParseError):
         driver.get_load(3)
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        "",
+        "\r\n> ",
+        "Command invalid.\r\n> ",
+    ],
+)
+def test_get_loads_empty_response(driver, transport, response):
+    transport.send_command.return_value = response
+
+    with pytest.raises(DriverParseError):
+        driver.get_loads()
