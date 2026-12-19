@@ -98,8 +98,35 @@ class RemerDriver:
 
 
 
+    def set_load_state(self, number: int, state: bool) -> DeviceLoad:
+
+        if not isinstance(state, bool):
+            raise DriverError("State must be a boolean")
+
+        if type(number) is not int:
+            raise DriverError("Number must be an integer")
+        if number <= 0:
+            raise DriverError("Number must be positive")
+
+        if state:
+            action = "on"
+        else:
+            action = "off"
+
+        command = "load {} {}".format(number, action)
+
+        self.transport.send_command(command)
+
+        device_load = self.get_load(number)
 
 
+        if state != device_load.state:
+            raise DriverError(
+                f"Load {number}: expected state {state}, "
+                f"received {device_load.state}"
+            )
+
+        return device_load
 
     @staticmethod
     def _parse_key_value(response: str) -> dict[str, str]:
