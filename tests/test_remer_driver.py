@@ -287,3 +287,61 @@ def test_load_extra_whitespace(driver):
     assert result.state is True
     assert result.reboot_time == 2000
     assert result.rebooting is False
+
+
+
+
+# ==================== SINGLE LOAD ====================
+
+
+def test_get_single_load(driver, transport):
+    transport.send_command.return_value = (
+        "\r\nload 3, name: Socket3, state: on, "
+        "rebootTime: 2000, rebooting: no\r\n> "
+    )
+
+    result = driver.get_load(3)
+
+    assert isinstance(result, DeviceLoad)
+    assert result.number == 3
+    assert result.name == "Socket3"
+    assert result.state is True
+    assert result.reboot_time == 2000
+    assert result.rebooting is False
+
+    transport.send_command.assert_called_once_with("load 3")
+
+
+def test_get_single_load_wrong_number(driver, transport):
+    transport.send_command.return_value = (
+        "load 5, name: Socket5, state: on, "
+        "rebootTime: 2000, rebooting: no\r\n> "
+    )
+
+    with pytest.raises(DriverParseError):
+        driver.get_load(3)
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        "",
+        "\r\n> ",
+        "Command invalid.\r\n> ",
+    ],
+)
+def test_get_single_load_missing_data(driver, transport, response):
+    transport.send_command.return_value = response
+
+    with pytest.raises(DriverParseError):
+        driver.get_load(3)
+
+
+def test_get_single_load_invalid_state(driver, transport):
+    transport.send_command.return_value = (
+        "load 3, name: Socket3, state: unknown, "
+        "rebootTime: 2000, rebooting: no\r\n> "
+    )
+
+    with pytest.raises(DriverParseError):
+        driver.get_load(3)
