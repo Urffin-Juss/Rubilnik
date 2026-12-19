@@ -1,5 +1,6 @@
 from dataclasses import field
 
+from models import device_load
 from models.device_load import DeviceLoad
 from transports.telnet_transport import TelnetTransport
 from models.device_version import DeviceVersion
@@ -68,6 +69,27 @@ class RemerDriver:
         return loads
 
 
+    def get_load(self, number: int) -> DeviceLoad:
+
+        response = self.transport.send_command("load {}".format(number))
+
+        for line in response.splitlines():
+            line = line.strip()
+
+            if not line.startswith("load "):
+                continue
+
+            device_load = self._parse_load_line(line)
+
+            if device_load.number != number:
+                raise DriverParseError(
+                    f"Expected load {number}, received {device_load.number}"
+                )
+
+
+            return device_load
+
+        raise DriverParseError(f"No load data received for load {number}")
 
 
 
