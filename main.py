@@ -32,6 +32,15 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
     driver = RemerDriver(client)
 
+
+    number = 1
+
+    print("Before:", driver.get_load(number))
+    print("After:", driver.set_load_state(number, False))
+
+
+
+"""
     version = driver.get_version()
     status = driver.get_status()
     load = driver.get_load(1)
@@ -40,7 +49,7 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
     print(driver.get_status())
     print(driver.get_loads())
     print(driver.get_load(1))
-
+"""
 """
 
 client = TelnetTransport("10.1.91.52", 23, "admin", password)
