@@ -1,13 +1,19 @@
 from unittest.mock import Mock
 
 import pytest
-
+from unittest.mock import call
 from drivers.remer_driver import RemerDriver
-from drivers.exceptions import DriverParseError
+from drivers.exceptions import DriverError, DriverParseError
 from models.device_version import DeviceVersion
 from models.device_status import DeviceStatus
 from models.device_load import DeviceLoad
+from transports.exceptions import TransportTimeoutError
 from transports.telnet_transport import TelnetTransport
+
+
+
+
+
 
 
 @pytest.fixture
@@ -360,3 +366,139 @@ def test_get_loads_empty_response(driver, transport, response):
 
     with pytest.raises(DriverParseError):
         driver.get_loads()
+
+
+
+@pytest.mark.parametrize(
+    "state, action",
+    [
+        (True, "on"),
+        (False, "off"),
+    ],
+)
+def test_set_load_state_success(driver, transport, state, action):
+    transport.send_command.side_effect = [
+        "\r\n> ",
+        (
+            f"load 3, name: Socket3, state: {action}, "
+            "rebootTime: 2000, rebooting: no\r\n> "
+        ),
+    ]
+
+    result = driver.set_load_state(3, state)
+
+    assert result.number == 3
+    assert result.name == "Socket3"
+    assert result.state is state
+    assert result.reboot_time == 2000
+    assert result.rebooting is False
+
+    assert transport.send_command.call_args_list == [
+        call(f"load 3 {action}"),
+        call("load 3"),
+    ]
+
+@pytest.mark.parametrize(
+    "state",
+    [1, 0, "on", "off", "True", "False", None],
+)
+def test_set_load_state_invalid_state(driver, transport, state):
+    with pytest.raises(DriverError):
+        driver.set_load_state(3, state)
+
+    transport.send_command.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "number",
+    [0, -1, -10, "3", 3.0, True, False, None],
+)
+def test_set_load_state_invalid_number(driver, transport, number):
+    with pytest.raises(DriverError):
+        driver.set_load_state(number, True)
+
+    transport.send_command.assert_not_called()
+
+
+
+@pytest.mark.parametrize(
+    "state, action, actual_state",
+    [
+        (True, "on", "off"),
+        (False, "off", "on"),
+    ],
+)
+def test_set_load_state_mismatch(
+    driver, transport, state, action, actual_state
+):
+    transport.send_command.side_effect = [
+        "\r\n> ",
+        (
+            f"load 3, name: Socket3, state: {actual_state}, "
+            "rebootTime: 2000, rebooting: no\r\n> "
+        ),
+    ]
+
+    with pytest.raises(DriverError):
+        driver.set_load_state(3, state)
+
+    assert transport.send_command.call_args_list == [
+        call(f"load 3 {action}"),
+        call("load 3"),
+    ]
+
+
+def test_set_load_state_invalid_response(driver, transport):
+    transport.send_command.side_effect = [
+        "\r\n> ",
+        "Command invalid.\r\n> ",
+    ]
+
+    with pytest.raises(DriverParseError):
+        driver.set_load_state(3, True)
+
+    assert transport.send_command.call_args_list == [
+        call("load 3 on"),
+        call("load 3"),
+    ]
+
+
+def test_set_load_state_command_timeout(driver, transport):
+    transport.send_command.side_effect = TransportTimeoutError(
+        "Command timed out"
+    )
+
+    with pytest.raises(TransportTimeoutError):
+        driver.set_load_state(3, True)
+
+    transport.send_command.assert_called_once_with("load 3 on")
+
+
+def test_set_load_state_verification_timeout(driver, transport):
+    transport.send_command.side_effect = [
+        "\r\n> ",
+        TransportTimeoutError("Verification timed out"),
+    ]
+
+    with pytest.raises(TransportTimeoutError):
+        driver.set_load_state(3, True)
+
+    assert transport.send_command.call_args_list == [
+        call("load 3 on"),
+        call("load 3"),
+    ]
+
+
+def test_set_load_state_verification_timeout(driver, transport):
+    transport.send_command.side_effect = [
+        "\r\n> ",
+        TransportTimeoutError("Verification timed out"),
+    ]
+
+    with pytest.raises(TransportTimeoutError):
+        driver.set_load_state(3, True)
+
+    assert transport.send_command.call_args_list == [
+        call("load 3 on"),
+        call("load 3"),
+    ]
