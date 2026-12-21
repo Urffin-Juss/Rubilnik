@@ -36,8 +36,20 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
     number = 1
 
     print("Before:", driver.get_load(number))
-    print("After:", driver.set_load_state(number, True))
 
+    response = client.send_command(f"load {number} reboot")
+
+    print("Raw response:", repr(response))
+    print("After:", driver.get_load(number))
+
+
+
+
+
+"""
+    print("Before:", driver.get_load(number))
+    print("After:", driver.set_load_state(number, True))
+"""
 
 
 """
