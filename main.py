@@ -34,16 +34,16 @@ with TelnetTransport("10.1.91.52", 23, "admin", password) as client:
 
     number = 1
 
-    print("Before:", driver.get_load(number))
-    print("Reboot:", driver.reboot_load(number))
-
-
-
-
-
-
     #print("Before:", driver.get_load(number))
-    #print("After:", driver.set_load_state(number, True))
+    #print("Reboot:", driver.reboot_load(number))
+
+
+
+
+
+
+    print("Before:", driver.get_load(number))
+    print("After:", driver.set_load_state(number, True))
 
 
 
