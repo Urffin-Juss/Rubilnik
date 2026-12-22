@@ -128,6 +128,42 @@ class RemerDriver:
 
         return device_load
 
+
+    def reboot_load(self, number: int) -> DeviceLoad:
+
+        if type(number) is not int:
+            raise DriverError("Number must be an integer")
+        if number <= 0:
+            raise DriverError("Number must be positive")
+
+
+        command = "load {} reboot".format(number)
+
+        response = self.transport.send_command(command)
+
+        for line in response.splitlines():
+            line = line.strip()
+
+            if not line.startswith("load "):
+                continue
+
+            device_load = self._parse_load_line(line)
+
+            return device_load
+
+        raise DriverParseError(f"No load data received for load {number}")
+
+
+
+
+
+
+
+
+
+
+
+
     @staticmethod
     def _parse_key_value(response: str) -> dict[str, str]:
 
