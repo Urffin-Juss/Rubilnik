@@ -149,6 +149,15 @@ class RemerDriver:
 
             device_load = self._parse_load_line(line)
 
+            if device_load.number != number:
+                raise DriverParseError(
+                    f"Expected load {number}, received {device_load.number}"
+                )
+
+            if device_load.rebooting is False:
+                raise DriverError(f"Reboot not confirmed for load {number}")
+
+
             return device_load
 
         raise DriverParseError(f"No load data received for load {number}")
