@@ -502,3 +502,97 @@ def test_set_load_state_verification_timeout(driver, transport):
         call("load 3 on"),
         call("load 3"),
     ]
+
+
+def test_reboot_load_success(driver, transport):
+    transport.send_command.return_value = (
+        "\r\nload 1, name: Socket1, state: off, "
+        "rebootTime: 2000, rebooting: yes\r\n\r\n> "
+    )
+
+    result = driver.reboot_load(1)
+
+    assert result.number == 1
+    assert result.name == "Socket1"
+    assert result.state is False
+    assert result.reboot_time == 2000
+    assert result.rebooting is True
+
+    transport.send_command.assert_called_once_with(
+        "load 1 reboot"
+    )
+
+
+@pytest.mark.parametrize(
+    "number",
+    [0, -1, -10, "1", 1.0, True, False, None],
+)
+def test_reboot_load_invalid_number(
+    driver, transport, number
+):
+    with pytest.raises(DriverError):
+        driver.reboot_load(number)
+
+    transport.send_command.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        "",
+        "\r\n> ",
+        "Command invalid.\r\n> ",
+    ],
+)
+def test_reboot_load_empty_response(
+    driver, transport, response
+):
+    transport.send_command.return_value = response
+
+    with pytest.raises(DriverParseError):
+        driver.reboot_load(1)
+
+
+def test_reboot_load_wrong_number(driver, transport):
+    transport.send_command.return_value = (
+        "load 2, name: Socket2, state: off, "
+        "rebootTime: 2000, rebooting: yes\r\n> "
+    )
+
+    with pytest.raises(DriverParseError):
+        driver.reboot_load(1)
+
+
+def test_reboot_load_not_confirmed(driver, transport):
+    transport.send_command.return_value = (
+        "load 1, name: Socket1, state: on, "
+        "rebootTime: 2000, rebooting: no\r\n> "
+    )
+
+    with pytest.raises(
+        DriverError, match="Reboot not confirmed"
+    ):
+        driver.reboot_load(1)
+
+
+def test_reboot_load_invalid_response(driver, transport):
+    transport.send_command.return_value = (
+        "load 1, name: Socket1, state: off, "
+        "rebootTime: 2000, rebooting: unknown\r\n> "
+    )
+
+    with pytest.raises(DriverParseError):
+        driver.reboot_load(1)
+
+
+def test_reboot_load_transport_timeout(driver, transport):
+    transport.send_command.side_effect = (
+        TransportTimeoutError("Read timed out")
+    )
+
+    with pytest.raises(TransportTimeoutError):
+        driver.reboot_load(1)
+
+    transport.send_command.assert_called_once_with(
+        "load 1 reboot"
+    )
