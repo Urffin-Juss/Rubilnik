@@ -1,6 +1,3 @@
-from dataclasses import field
-
-from models import device_load
 from models.device_load import DeviceLoad
 from transports.telnet_transport import TelnetTransport
 from models.device_version import DeviceVersion
@@ -59,7 +56,7 @@ class RemerDriver:
         for line in response.splitlines():
             line = line.strip()
 
-            if not line.startswith("load"):
+            if not line.startswith("load "):
                 continue
 
             device_load = self._parse_load_line(line)
@@ -75,25 +72,15 @@ class RemerDriver:
 
     def get_load(self, number: int) -> DeviceLoad:
 
-        response = self.transport.send_command("load {}".format(number))
 
-        for line in response.splitlines():
-            line = line.strip()
-
-            if not line.startswith("load "):
-                continue
-
-            device_load = self._parse_load_line(line)
-
-            if device_load.number != number:
-                raise DriverParseError(
-                    f"Expected load {number}, received {device_load.number}"
-                )
+        command = "load {}".format(number)
 
 
-            return device_load
+        response = self.transport.send_command(command)
 
-        raise DriverParseError(f"No load data received for load {number}")
+        device_load = self._parse_load_response(response, number)
+
+        return device_load
 
 
 
@@ -135,26 +122,16 @@ class RemerDriver:
 
         response = self.transport.send_command(command)
 
-        for line in response.splitlines():
-            line = line.strip()
+        device_load = self._parse_load_response(response, number)
 
-            if not line.startswith("load "):
-                continue
-
-            device_load = self._parse_load_line(line)
-
-            if device_load.number != number:
-                raise DriverParseError(
-                    f"Expected load {number}, received {device_load.number}"
-                )
-
-            if device_load.rebooting is False:
-                raise DriverError(f"Reboot not confirmed for load {number}")
+        if device_load.rebooting is False:
+            raise DriverError(f"Reboot not confirmed for load {number}")
 
 
-            return device_load
+        return device_load
 
-        raise DriverParseError(f"No load data received for load {number}")
+
+
 
 
 
