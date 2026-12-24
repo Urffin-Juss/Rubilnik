@@ -103,10 +103,7 @@ class RemerDriver:
         if not isinstance(state, bool):
             raise DriverError("State must be a boolean")
 
-        if type(number) is not int:
-            raise DriverError("Number must be an integer")
-        if number <= 0:
-            raise DriverError("Number must be positive")
+        self._validate_load_number(number)
 
         if state:
             action = "on"
@@ -131,10 +128,7 @@ class RemerDriver:
 
     def reboot_load(self, number: int) -> DeviceLoad:
 
-        if type(number) is not int:
-            raise DriverError("Number must be an integer")
-        if number <= 0:
-            raise DriverError("Number must be positive")
+        self._validate_load_number(number)
 
 
         command = "load {} reboot".format(number)
@@ -241,5 +235,17 @@ class RemerDriver:
         for field in required_fields:
             if not data.get(field):
                 raise DriverParseError(f"Missing or empty required field: {field}")
+
+
+
+
+    @staticmethod
+    def _validate_load_number(number: int) -> None:
+
+
+        if type(number) is not int:
+            raise DriverError("Number must be an integer")
+        if number <= 0:
+            raise DriverError("Number must be positive")
 
 
