@@ -248,4 +248,25 @@ class RemerDriver:
         if number <= 0:
             raise DriverError("Number must be positive")
 
+    def _parse_load_response(self, response: str, number: int) -> DeviceLoad:
+
+        for line in response.splitlines():
+            line = line.strip()
+
+            if not line.startswith("load "):
+                continue
+
+            device_load = self._parse_load_line(line)
+
+
+            if device_load.number != number:
+                raise DriverParseError(f"Expected load {number}, received {device_load.number}")
+
+            return device_load
+
+
+        raise DriverParseError(f"No load data received for load {number}")
+
+
+
 
